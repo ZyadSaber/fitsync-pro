@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BASE_PATH } from "../../constants/navigation"
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -11,7 +12,7 @@ export default defineConfig({
   root: here,
   // Dashboard SPA is mounted under /application on the shared production origin,
   // so all built asset URLs (and the dev server) are prefixed with /application/.
-  base: "/application",
+  base: BASE_PATH,
   plugins: [react(), tailwindcss()],
   resolve: {
     // Order matters: more specific Next.js subpaths before bare specifiers.

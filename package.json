@@ -14,8 +14,8 @@
     "build:server": "esbuild server/src/index.ts --bundle --platform=node --format=esm --outfile=server/dist/index.js --packages=external --tsconfig=server/tsconfig.json",
     "start": "cross-env NODE_ENV=production node server/dist/index.js",
     "lint": "eslint .",
-    "db:migrate": "tsx server/src/db/migrate.ts",
-    "db:seed": "tsx server/src/db/seed.ts"
+    "db:migrate": "bun server/src/db/migrate.ts",
+    "db:seed": "bun server/src/db/seed.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.10",

@@ -6,7 +6,7 @@ const { Pool } = pg;
 // A single shared connection pool for the whole process.
 export const pool = new Pool({
   connectionString: env.databaseUrl,
-  ssl: env.pgSsl ? { rejectUnauthorized: false } : undefined,
+  // ssl: env.pgSsl ? { rejectUnauthorized: false } : undefined,
   max: 10,
   idleTimeoutMillis: 30_000,
 });

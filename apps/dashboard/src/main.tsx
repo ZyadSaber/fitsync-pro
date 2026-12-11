@@ -8,10 +8,11 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { queryClient } from "./lib/queryClient";
 import "@/i18n";
 import "@/styles/globals.css";
+import { BASE_PATH } from "@/constants/navigation";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter basename="/application">
+    <BrowserRouter basename={BASE_PATH}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <App />

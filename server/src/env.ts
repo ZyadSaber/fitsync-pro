@@ -5,9 +5,11 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 
-// Load .env.local (preferred) then .env as a fallback.
-dotenv.config({ path: path.join(repoRoot, ".env.local") });
-dotenv.config({ path: path.join(repoRoot, ".env") });
+// In development, project env files take precedence over stale shell variables;
+// load .env first so .env.local can override it. Production uses injected env.
+const envFileOptions = { override: process.env.NODE_ENV !== "production" };
+dotenv.config({ path: path.join(repoRoot, ".env"), ...envFileOptions });
+dotenv.config({ path: path.join(repoRoot, ".env.local"), ...envFileOptions });
 
 function required(name: string): string {
   const value = process.env[name];

@@ -16,7 +16,7 @@ import {
 // The SPA is mounted under this base (Vite `base` + router `basename`).
 // react-router applies it automatically; a full-page window.location
 // navigation must add it explicitly.
-const BASENAME = "/application";
+const BASENAME = "/dashboard";
 
 function normalize(href: string): string {
   if (/^https?:\/\//.test(href) || href.startsWith("#")) return href;
@@ -43,8 +43,8 @@ export function useRouter() {
     replace: (href: string, _opts?: NavOpts) => navigate(normalize(href), { replace: true }),
     back: () => navigate(-1),
     forward: () => navigate(1),
-    refresh: () => {},
-    prefetch: () => {},
+    refresh: () => { },
+    prefetch: () => { },
   };
 }
 

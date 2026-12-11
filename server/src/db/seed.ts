@@ -23,6 +23,8 @@ const ACCOUNTS: SeedAccount[] = [
   { email: "coach@fitsync.test", password: "Passw0rd!", fullName: "Online Coach", userType: "coach" },
 ];
 
+const DEFAULT_SUPER_ADMIN_EMAIL = "zyad@test.com";
+
 async function upsertAccount(acc: SeedAccount) {
   const passwordHash = await hashPassword(acc.password);
 
@@ -54,11 +56,27 @@ async function upsertAccount(acc: SeedAccount) {
 }
 
 async function main() {
-  for (const acc of ACCOUNTS) {
+  const defaultSuperAdminPassword = process.env.DEFAULT_SUPER_ADMIN_PASSWORD;
+  if (!defaultSuperAdminPassword) {
+    throw new Error("Set DEFAULT_SUPER_ADMIN_PASSWORD in .env.local before running db:seed");
+  }
+
+  const accounts: SeedAccount[] = [
+    ...ACCOUNTS,
+    {
+      email: DEFAULT_SUPER_ADMIN_EMAIL,
+      password: defaultSuperAdminPassword,
+      fullName: "Platform Admin",
+      userType: "gym",
+      isSuperAdmin: true,
+    },
+  ];
+
+  for (const acc of accounts) {
     await upsertAccount(acc);
   }
   await pool.end();
-  console.log("[seed] done — all accounts use password 'Passw0rd!'");
+  console.log("[seed] done");
 }
 
 main().catch((err) => {

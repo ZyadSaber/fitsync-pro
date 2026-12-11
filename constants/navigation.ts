@@ -21,10 +21,9 @@ export interface NavItem {
 export interface RoleConfig {
   items: NavItem[];
   brand: Bilingual;
-  subtitle: Bilingual;
-  profile: Bilingual;
-  profileRole: Bilingual;
 }
+
+export const BASE_PATH = "/dashboard";
 
 // Canonical nav config — the single source of truth for sidebar sections + URLs,
 // shared by Sidebar (rendering) and DashboardShell (section → role plumbing).
@@ -39,9 +38,10 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/management/activity", icon: "chart", label: "Activity" },
     ],
     brand: "FitSync HQ",
-    subtitle: "platform · super admin",
-    profile: "Yara Sherif",
-    profileRole: "Platform owner",
+    // subtitle: ["Cairo Fit · Zamalek", "نادي القاهرة الرياضي"],
+    // profile: ["Ahmed Coach", "أحمد المدرّب"],
+    // profileRole: ["Coach", "المدرّب"],
+
   },
   admin: {
     items: [
@@ -53,9 +53,6 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/admin/staff", icon: "user", label: ["Staff", "الفريق"] },
     ],
     brand: ["FitSync Pro", "فِت‑سِنك برو"],
-    subtitle: ["Cairo Fit · Zamalek", "نادي القاهرة الرياضي"],
-    profile: ["Mona Khaled", "منى خالد"],
-    profileRole: ["Gym admin", "مديرة النادي"],
   },
   coach: {
     items: [
@@ -66,9 +63,6 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/coach/nutrition", icon: "flame", label: ["Nutrition", "التغذية"] },
     ],
     brand: ["FitSync Pro", "فِت‑سِنك برو"],
-    subtitle: ["Cairo Fit · Zamalek", "نادي القاهرة الرياضي"],
-    profile: ["Ahmed Coach", "أحمد المدرّب"],
-    profileRole: ["Coach", "المدرّب"],
   },
 };
 

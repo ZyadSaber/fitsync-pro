@@ -1,16 +1,18 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { apiRevalidate, apiSignIn, apiSignOut, apiSignUp, type AuthUser } from "../lib/api";
+import {
+  apiRevalidate,
+  apiSignIn,
+  apiSignOut,
+  apiSignUp,
+  type AuthPayload,
+  type AuthUser,
+} from "@dashboard/lib/api";
 
 interface AuthContextValue {
   user: AuthUser | null;
   /** True while the initial session restore is still in flight. */
   loading: boolean;
-  /** True while a revalidation request is in flight. */
-  revalidating: boolean;
-  /** Re-validate the stored session, renewing its 5-day expiry. */
-  revalidate: () => void;
   signIn: (email: string, password: string) => Promise<{ home: string }>;
   signUp: (email: string, name: string, password: string) => Promise<{ home: string }>;
   signOut: () => Promise<void>;
@@ -22,41 +24,58 @@ const AUTH_ROUTES = ["/", "/sign-in"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [booted, setBooted] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
+  const initialPathname = useRef(location.pathname);
 
-  // Validate the session stored in the refresh cookie. On success the cookie's
-  // 5-day expiry is renewed server-side; we store the user and, when the user
-  // landed on an auth route, forward them to their role's default route.
-  const revalidation = useMutation({
-    mutationFn: apiRevalidate,
-    onSuccess: (payload) => {
-      setUser(payload?.user ?? null);
-      if (payload && AUTH_ROUTES.includes(location.pathname)) {
-        navigate(payload.home, { replace: true });
-      }
-    },
-    onSettled: () => setBooted(true),
-  });
-
-  // Restore the session once on mount.
-  const { mutate: revalidate } = revalidation;
   useEffect(() => {
-    revalidate();
-  }, [revalidate]);
+    let cancelled = false;
 
-  const signIn = async (email: string, password: string) => {
-    const payload = await apiSignIn(email, password);
+    async function revalidateSession() {
+      try {
+        const payload = await apiRevalidate();
+        if (cancelled) return;
+
+        const nextUser = payload?.user ?? null;
+        setUser(nextUser);
+
+        if (
+          nextUser &&
+          payload?.home &&
+          AUTH_ROUTES.includes(initialPathname.current)
+        ) {
+          navigate(payload.home, { replace: true });
+        }
+      } catch (err) {
+        if (cancelled) return;
+        console.error("Session revalidation failed:", err);
+        // Optionally keep existing user or set an error state instead of wiping session on transient errors
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void revalidateSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  const authenticate = async (request: () => Promise<AuthPayload>) => {
+    const payload = await request();
     setUser(payload.user);
     return { home: payload.home };
   };
 
-  const signUp = async (email: string, name: string, password: string) => {
-    const payload = await apiSignUp(email, name, password);
-    setUser(payload.user);
-    return { home: payload.home };
-  };
+  const signIn = (email: string, password: string) =>
+    authenticate(() => apiSignIn(email, password));
+
+  const signUp = (email: string, name: string, password: string) =>
+    authenticate(() => apiSignUp(email, name, password));
 
   const signOut = async () => {
     await apiSignOut();
@@ -67,9 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        loading: !booted,
-        revalidating: revalidation.isPending,
-        revalidate,
+        loading,
         signIn,
         signUp,
         signOut,

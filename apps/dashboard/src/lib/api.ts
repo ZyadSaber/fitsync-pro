@@ -18,6 +18,10 @@ export interface AuthUser {
   role: "super_admin" | "gym" | "coach" | "member" | "client";
   gymId: string | null;
   isSuperAdmin: boolean;
+  fullName: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  email: string | null;
 }
 
 export interface AuthPayload {

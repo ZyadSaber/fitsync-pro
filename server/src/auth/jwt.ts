@@ -10,6 +10,10 @@ export interface AuthUser {
   role: UserRole;
   gymId: string | null;
   isSuperAdmin: boolean;
+  fullName: string;
+  phone: string | null;
+  avatarUrl: string | null;
+  email: string | null;
 }
 
 interface AccessTokenClaims extends AuthUser {
@@ -54,6 +58,10 @@ export function verifyAccessToken(token: string): AuthUser {
     role: decoded.role,
     gymId: decoded.gymId ?? null,
     isSuperAdmin: decoded.isSuperAdmin ?? false,
+    fullName: decoded.fullName ?? "",
+    phone: decoded.phone ?? null,
+    avatarUrl: decoded.avatarUrl ?? null,
+    email: decoded.email ?? null,
   };
 }
 
