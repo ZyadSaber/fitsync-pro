@@ -20,7 +20,6 @@ export interface NavItem {
 
 export interface RoleConfig {
   items: NavItem[];
-  brand: Bilingual;
 }
 
 export const BASE_PATH = "/dashboard";
@@ -37,11 +36,6 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/management/invitations", icon: "tag", label: "Invitations" },
       { href: "/management/activity", icon: "chart", label: "Activity" },
     ],
-    brand: "FitSync HQ",
-    // subtitle: ["Cairo Fit · Zamalek", "نادي القاهرة الرياضي"],
-    // profile: ["Ahmed Coach", "أحمد المدرّب"],
-    // profileRole: ["Coach", "المدرّب"],
-
   },
   admin: {
     items: [
@@ -52,7 +46,6 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/admin/checkins", icon: "qr", label: ["Live check-ins", "تسجيل الدخول"] },
       { href: "/admin/staff", icon: "user", label: ["Staff", "الفريق"] },
     ],
-    brand: ["FitSync Pro", "فِت‑سِنك برو"],
   },
   coach: {
     items: [
@@ -62,7 +55,6 @@ export const CONFIG: Record<Role, RoleConfig> = {
       { href: "/coach/workouts", icon: "chart", label: ["Workouts", "التمارين"] },
       { href: "/coach/nutrition", icon: "flame", label: ["Nutrition", "التغذية"] },
     ],
-    brand: ["FitSync Pro", "فِت‑سِنك برو"],
   },
 };
 

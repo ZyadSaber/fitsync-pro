@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { api } from "@dashboard/lib/api";
 import { API } from "@/constants/apiRoutes";
 import type { GymListItem } from "@/types/gyms";
@@ -10,11 +12,12 @@ import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@
 import getInitials from "@/lib/getInitials";
 import UsageBar from "@/components/superadmin/UsageBar";
 import GymRowActions from "./partials/GymRowActions";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import GymsDialog from "./partials/GymsDialog";
 import getTranslations from "@/i18n/lib/getTranslations";
 import useFormManager from "@/hooks/useFormManager";
 import { SelectField, SelectFieldApiData } from "@/components/ui/select";
+import { exportToExcel } from "@/lib/excel";
 
 const STATUS_BADGE: Record<string, string> = {
     active: "active",
@@ -25,6 +28,7 @@ const STATUS_BADGE: Record<string, string> = {
 
 export default function GymsPage() {
     const t = getTranslations("management.gyms");
+    const { i18n } = useTranslation();
 
     const {
         formData: {
@@ -45,7 +49,7 @@ export default function GymsPage() {
         { key: "active", label: t("filters.active") },
         { key: "suspended", label: t("filters.suspended") },
         { key: "cancelled", label: t("filters.cancelled") },
-    ], []);
+    ], [t]);
 
     const { data, isLoading } = useQuery({
         queryKey: ["gyms", searchQuery.search, plan, status],
@@ -55,17 +59,51 @@ export default function GymsPage() {
     return (
         <>
             <HeaderContent
-                title={t("title")}
-                subtitle={t("subtitle", { count: 2, members: 3 })}
+                subtitle={t("subtitle", { members: data?.length ?? 0 })}
                 onChange={handleChange}
+                onSearch={handleToggle("searchQuery.search")}
                 value={searchQuery.value}
                 actions={
                     <>
                         <Button
                             variant="ghost"
                             icon={Download}
+                            disabled={!data?.length}
+                            onClick={async () => {
+                                try {
+                                    await exportToExcel(
+                                        `gyms-${new Date().toISOString().slice(0, 10)}.xlsx`,
+                                        t("title"),
+                                        [
+                                            "ID",
+                                            t("table.gym"),
+                                            t("dialog.fields.address"),
+                                            t("dialog.fields.phone"),
+                                            t("table.plan"),
+                                            t("table.members"),
+                                            `${t("table.mrr")} (${t("currency")})`,
+                                            t("table.status"),
+                                            t("table.lastActivity"),
+                                        ],
+                                        (data ?? []).map((gym) => [
+                                            gym.id,
+                                            gym.name,
+                                            gym.address,
+                                            gym.phone,
+                                            gym.plan,
+                                            gym.memberCount,
+                                            gym.planPriceEgp || 0,
+                                            t(`status.${gym.status || "unknown"}` as "status.active" | "status.suspended" | "status.cancelled" | "status.expired" | "status.unknown"),
+                                            gym.lastActivityAt ? format(new Date(gym.lastActivityAt), "YYYY-MM-DD") : "",
+                                        ]),
+                                        i18n.dir() === "rtl",
+                                    );
+                                } catch {
+                                    toast.error(t("actions.exportError"));
+                                }
+                            }}
                         >
-                            {t("actions.exportCsv")}
+                            {t("actions.exportExcel")}
                         </Button>
                         <GymsDialog />
                     </>

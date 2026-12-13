@@ -31,6 +31,7 @@ export default function InvitationsPage() {
 
   const {
     formData: { type, status, searchQuery },
+    setFormData,
     handleToggle,
     handleChange,
   } = useFormManager({
@@ -70,6 +71,12 @@ export default function InvitationsPage() {
         title={t("title")}
         subtitle={t("subtitle", { count: all.length, pending: pendingCount, accepted: acceptedCount })}
         onChange={handleChange}
+        onSearch={(search) =>
+          setFormData((previous) => ({
+            ...previous,
+            searchQuery: { ...previous.searchQuery, search },
+          }))
+        }
         value={searchQuery.value}
         actions={<InvitationDialog />}
       />

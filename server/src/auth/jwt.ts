@@ -14,6 +14,7 @@ export interface AuthUser {
   phone: string | null;
   avatarUrl: string | null;
   email: string | null;
+  gymName: string | null;
 }
 
 interface AccessTokenClaims extends AuthUser {
@@ -62,6 +63,7 @@ export function verifyAccessToken(token: string): AuthUser {
     phone: decoded.phone ?? null,
     avatarUrl: decoded.avatarUrl ?? null,
     email: decoded.email ?? null,
+    gymName: decoded.gymName ?? null,
   };
 }
 

@@ -22,6 +22,7 @@ export interface AuthUser {
   phone: string | null;
   avatarUrl: string | null;
   email: string | null;
+  gymName: string | null;
 }
 
 export interface AuthPayload {

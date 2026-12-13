@@ -53,6 +53,12 @@
   --color-slate:       var(--slate);
   --color-slate-soft:  var(--slate-soft);
   --color-whatsapp:    var(--whatsapp);
+  --color-sidebar:     var(--ink);
+  --color-sidebar-foreground: #C7CDD9;
+  --color-sidebar-accent: rgba(255,255,255,0.08);
+  --color-sidebar-accent-foreground: #FFFFFF;
+  --color-sidebar-border: rgba(255,255,255,0.08);
+  --color-sidebar-ring: var(--accent);
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────── */
@@ -93,30 +99,6 @@ body {
 .fs-badge.pending .dot { background: var(--amber); }
 .fs-badge.gym     { background: var(--accent-soft);color: var(--accent); }
 .fs-badge.gym     .dot { background: var(--accent); }
-
-/* ── MetricCard ────────────────────────────────────────────────────────── */
-.fs-metric {
-  background: var(--surface); border: 1px solid var(--hairline);
-  border-radius: 8px; padding: 18px 20px;
-  display: flex; flex-direction: column; gap: 8px; min-height: 108px;
-}
-.metric-label {
-  font-size: 11px; font-weight: 600; color: var(--muted);
-  letter-spacing: 0.08em; text-transform: uppercase;
-  display: flex; align-items: center; gap: 6px;
-}
-.metric-value {
-  font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
-  color: var(--text); line-height: 1.05;
-}
-.metric-trend {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 12px; font-weight: 600;
-}
-.metric-trend.up   { color: var(--green); }
-.metric-trend.down { color: var(--red); }
-.metric-trend.flat { color: var(--muted); }
-.metric-sub { font-size: 12px; color: var(--muted); }
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
 .fs-btn {

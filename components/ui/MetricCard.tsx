@@ -13,13 +13,21 @@ export default function MetricCard({
   trendDir?: "up" | "down" | "flat";
   sub?: string;
 }) {
+  const trendColor = {
+    up: "text-green",
+    down: "text-red-600",
+    flat: "text-muted",
+  }[trendDir];
+
   return (
-    <div className="fs-metric">
-      <div className="metric-label">{label}</div>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-        <div className="metric-value fs-num">{value}</div>
+    <div className="flex min-h-[108px] flex-col gap-2 rounded-lg border border-hairline bg-surface p-4 sm:p-5">
+      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+        {label}
+      </div>
+      <div className="flex flex-wrap items-baseline gap-2.5">
+        <div className="text-[32px] font-bold leading-tight tracking-tight tabular-nums">{value}</div>
         {trend && (
-          <div className={`metric-trend ${trendDir} fs-num`}>
+          <div className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${trendColor}`}>
             <Icon
               name={trendDir === "up" ? "arrow-up" : trendDir === "down" ? "arrow-down" : "arrow-right"}
               size={12}
@@ -28,7 +36,7 @@ export default function MetricCard({
           </div>
         )}
       </div>
-      {sub && <div className="metric-sub">{sub}</div>}
+      {sub && <div className="text-xs text-muted">{sub}</div>}
     </div>
   );
 }

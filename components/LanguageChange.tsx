@@ -4,7 +4,12 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 
-const LanguageChange = () => {
+interface LanguageChangeProps {
+    noButton?: boolean;
+    children?: React.ReactNode;
+}
+
+const LanguageChange = ({ noButton, children }: LanguageChangeProps) => {
     const { t, i18n } = useTranslation(undefined, { keyPrefix: "common" });
     const otherLocale = i18n.language === "ar" ? "en" : "ar";
 
@@ -13,13 +18,20 @@ const LanguageChange = () => {
     }, [i18n, otherLocale])
 
     return (
-        <Button
-            onClick={handleChangeLanguage}
-            size="xs"
-            variant="link"
-        >
-            {t("langToggle")}
-        </Button>
+        noButton ?
+            <>
+                <span onClick={handleChangeLanguage}>
+                    {children}
+                </span>
+            </>
+            :
+            <Button
+                onClick={handleChangeLanguage}
+                size="xs"
+                variant="link"
+            >
+                {t("langToggle")}
+            </Button>
     )
 }
 

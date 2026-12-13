@@ -27,6 +27,7 @@ export default function CoachesPage() {
 
   const {
     formData: { plan, active, searchQuery },
+    setFormData,
     handleToggle,
     handleChange,
   } = useFormManager({
@@ -59,6 +60,12 @@ export default function CoachesPage() {
         title={t("title")}
         subtitle={t("subtitle", { count: coaches?.length ?? 0, clients: totalClients })}
         onChange={handleChange}
+        onSearch={(search) =>
+          setFormData((previous) => ({
+            ...previous,
+            searchQuery: { ...previous.searchQuery, search },
+          }))
+        }
         value={searchQuery.value}
         actions={
           <>

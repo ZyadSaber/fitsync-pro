@@ -11,6 +11,7 @@ interface CredentialRow {
   phone: string | null;
   avatar_url: string | null;
   email: string | null;
+  gym_name: string | null;
 }
 
 /** Resolve the effective role (super admins always route to /management). */
@@ -23,6 +24,7 @@ function toAuthUser(row: {
   phone: string | null;
   avatar_url: string | null;
   email: string | null;
+  gym_name: string | null;
 }): AuthUser {
   return {
     id: row.id,
@@ -33,15 +35,17 @@ function toAuthUser(row: {
     phone: row.phone ?? null,
     avatarUrl: row.avatar_url ?? null,
     email: row.email ?? null,
+    gymName: row.gym_name ?? null,
   };
 }
 
 export async function findCredentialByEmail(email: string) {
   const row = await queryOne<CredentialRow>(
-    `SELECT id, password_hash, user_type, gym_id, is_super_admin,
-            full_name, phone, avatar_url, email
-       FROM user_credentials
-      WHERE lower(email) = lower($1)`,
+    `SELECT u.id, u.password_hash, u.user_type, u.gym_id, u.is_super_admin,
+            u.full_name, u.phone, u.avatar_url, u.email, g.name AS gym_name
+       FROM user_credentials u
+       LEFT JOIN gyms g ON g.id = u.gym_id
+      WHERE lower(u.email) = lower($1)`,
     [email]
   );
   if (!row) return null;
@@ -50,9 +54,11 @@ export async function findCredentialByEmail(email: string) {
 
 export async function findAuthUserById(profileId: string): Promise<AuthUser | null> {
   const row = await queryOne<Omit<CredentialRow, "password_hash">>(
-    `SELECT id, user_type, gym_id, is_super_admin,
-            full_name, phone, avatar_url, email
-       FROM user_credentials WHERE id = $1`,
+    `SELECT u.id, u.user_type, u.gym_id, u.is_super_admin,
+            u.full_name, u.phone, u.avatar_url, u.email, g.name AS gym_name
+       FROM user_credentials u
+       LEFT JOIN gyms g ON g.id = u.gym_id
+      WHERE u.id = $1`,
     [profileId]
   );
   return row ? toAuthUser(row) : null;
@@ -77,7 +83,7 @@ export async function createUser(input: {
     `INSERT INTO user_credentials (user_type, full_name, email, password_hash)
      VALUES ($1, $2, $3, $4)
      RETURNING id, user_type, gym_id, is_super_admin,
-               full_name, phone, avatar_url, email`,
+               full_name, phone, avatar_url, email, NULL::TEXT AS gym_name`,
     [input.userType, input.fullName, input.email, input.passwordHash]
   );
   return toAuthUser(row!);

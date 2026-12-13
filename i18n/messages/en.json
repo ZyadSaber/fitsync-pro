@@ -20,7 +20,21 @@
     "deleteDesc": "Are you sure? This action cannot be undone.",
     "deleteSuccess": "Deleted successfully.",
     "deleteFailed": "Failed to delete. Please try again.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "search": "Search…",
+    "refresh": "Refresh",
+    "notifications": {
+      "triggerLabel": "Notifications, 2 new",
+      "title": "Notifications",
+      "summary": "You have 2 new notifications",
+      "newCount": "2 new",
+      "gymRegistered": "New gym registered",
+      "gymRegisteredMessage": "Pulse Gym has joined FitSync Pro.",
+      "fiveMinutesAgo": "5 min ago",
+      "paymentReceived": "Payment received",
+      "paymentReceivedMessage": "A monthly payment of EGP 2,400 was processed.",
+      "oneHourAgo": "1 hour ago"
+    }
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -182,9 +196,10 @@
   "management": {
     "gyms": {
       "title": "Gyms",
-      "subtitle": "{count} tenants · {members} members across the platform",
+      "subtitle": "{members} members across the platform",
       "actions": {
-        "exportCsv": "Export CSV",
+        "exportExcel": "Export Excel",
+        "exportError": "Could not export the Excel file.",
         "addGym": "Add gym",
         "view": "View details",
         "edit": "Edit",

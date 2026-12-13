@@ -1,7 +1,7 @@
-import MetricCard from "@/components/ui/MetricCard";
+import type { ReactNode } from "react";
 import Icon from "@/components/ui/Icon";
+import MetricCard from "@/components/ui/MetricCard";
 import RevenueArea from "@/components/superadmin/RevenueArea";
-import { type Plan } from "@/components/superadmin/PlanBadge";
 import { Button } from "@/components/ui/button";
 import HeaderContent from "../../layout/HeaderContent";
 
@@ -9,12 +9,12 @@ const MRR_SERIES = [180, 192, 205, 211, 224, 238, 247, 263, 278, 286, 294, 312];
 const SIGNUPS = [4, 6, 5, 8, 7, 11, 9, 12, 10, 14, 13, 18, 16, 21, 19, 23, 26, 24, 28, 31, 29, 33, 30, 36];
 
 const RECENT_SIGNUPS = [
-  { type: "gym", name: "Pulse Gym · Alexandria", plan: "Trial" as Plan, when: "12m ago", who: "Karim Saad" },
-  { type: "coach", name: "Salma El-Ghazaly", plan: "Pro" as Plan, when: "38m ago", who: "@salma.coach" },
-  { type: "gym", name: "Iron House · Maadi", plan: "Pro" as Plan, when: "1h ago", who: "Hassan Adel" },
-  { type: "coach", name: "Mohamed Wagdy", plan: "Starter" as Plan, when: "2h ago", who: "@mw.fit" },
-  { type: "gym", name: "FlexFit · 6 October", plan: "Elite" as Plan, when: "3h ago", who: "Rasha Magdy" },
-  { type: "coach", name: "Nada Halim", plan: "Pro" as Plan, when: "4h ago", who: "@nadahalim" },
+  { type: "gym", name: "Pulse Gym · Alexandria", when: "12m ago", who: "Karim Saad" },
+  { type: "coach", name: "Salma El-Ghazaly", when: "38m ago", who: "@salma.coach" },
+  { type: "gym", name: "Iron House · Maadi", when: "1h ago", who: "Hassan Adel" },
+  { type: "coach", name: "Mohamed Wagdy", when: "2h ago", who: "@mw.fit" },
+  { type: "gym", name: "FlexFit · 6 October", when: "3h ago", who: "Rasha Magdy" },
+  { type: "coach", name: "Nada Halim", when: "4h ago", who: "@nadahalim" },
 ];
 
 const TRIALS_ENDING = [
@@ -37,6 +37,29 @@ const PLAN_DIST = [
   { plan: "Custom", count: 8, mrr: 14400, color: "#6D28D9" },
 ];
 
+const totalPlans = PLAN_DIST.reduce((total, plan) => total + plan.count, 0);
+const panelClass = "overflow-hidden rounded-lg border border-hairline bg-white";
+
+function PanelHeading({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 border-b border-hairline px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {subtitle && <p className="mt-0.5 text-[11px] text-muted">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export default function ManagementOverviewPage() {
   return (
     <>
@@ -46,218 +69,210 @@ export default function ManagementOverviewPage() {
         noSearch
       />
 
-      <div style={{ padding: 28, display: "flex", flexDirection: "column", gap: 20 }}>
-        {/* KPI strip */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 14 }}>
+      <main className="flex flex-col gap-5 p-4 sm:p-6 lg:p-7">
+        <section aria-label="Platform metrics" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <MetricCard label="MRR" value="312,400" trend="+8.6%" trendDir="up" sub="EGP · vs Apr" />
           <MetricCard label="Active gyms" value="142" trend="+6" trendDir="up" sub="11 in trial" />
           <MetricCard label="Online coaches" value="318" trend="+24" trendDir="up" sub="2,847 clients" />
           <MetricCard label="Platform members" value="48,206" trend="+1,820" trendDir="up" sub="across all tenants" />
           <MetricCard label="Net churn" value="1.8%" trend="−0.4pp" trendDir="down" sub="logo + revenue" />
-        </div>
+        </section>
 
-        {/* Revenue + Signups */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 20 }}>
-          {/* Revenue area chart */}
-          <div className="fs-card" style={{ padding: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid var(--hairline)" }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>Revenue · last 12 months</div>
-                <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
-                  MRR trending up · 73% from gyms, 27% from coaches
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+          <article className={panelClass}>
+            <PanelHeading
+              title="Revenue · last 12 months"
+              subtitle="MRR trending up · 73% from gyms, 27% from coaches"
+              action={
+                <div className="flex shrink-0 gap-1" aria-label="Revenue period">
+                  {["12M", "6M", "3M", "30D"].map((period, index) => (
+                    <span
+                      key={period}
+                      className={
+                        index === 0
+                          ? "rounded px-2.5 py-1 text-[11px] font-semibold text-white bg-ink"
+                          : "rounded px-2.5 py-1 text-[11px] font-semibold text-muted"
+                      }
+                    >
+                      {period}
+                    </span>
+                  ))}
                 </div>
-              </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                {["12M", "6M", "3M", "30D"].map((p, i) => (
-                  <span
-                    key={p}
-                    style={{
-                      padding: "4px 10px", borderRadius: 4, fontSize: 11, fontWeight: 600,
-                      background: i === 0 ? "var(--ink)" : "transparent",
-                      color: i === 0 ? "#fff" : "var(--muted)", cursor: "pointer",
-                    }}
-                  >
-                    {p}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div style={{ padding: "20px 24px 8px" }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
-                <div className="fs-num" style={{ fontSize: 36, fontWeight: 700, letterSpacing: "-0.02em" }}>
+              }
+            />
+            <div className="px-5 pt-5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <div className="text-3xl font-bold tracking-tight tabular-nums">
                   312,400{" "}
-                  <span style={{ fontSize: 14, color: "var(--muted)", fontWeight: 500 }}>EGP MRR</span>
+                  <span className="text-sm font-medium text-muted">EGP MRR</span>
                 </div>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, fontWeight: 600, color: "var(--green)" }}>
+                <div className="inline-flex items-center gap-1 text-xs font-semibold text-green">
                   <Icon name="arrow-up" size={12} />
                   +8.6%
                 </div>
               </div>
-              <div className="fs-mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
-                ARR ≈ 3.75M EGP
-              </div>
+              <div className="mt-1 font-mono text-[11px] text-muted">ARR ≈ 3.75M EGP</div>
             </div>
-            <div style={{ padding: "0 24px 20px" }}>
+            <div className="px-5 pb-5 pt-3">
               <RevenueArea data={MRR_SERIES} height={150} />
             </div>
-          </div>
+          </article>
 
-          {/* Signups bar chart */}
-          <div className="fs-card" style={{ padding: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid var(--hairline)" }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>Signups · last 24 days</div>
-                <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>30 new tenants this month</div>
-              </div>
-              <span className="fs-num" style={{ fontSize: 11, color: "var(--green)", fontWeight: 700 }}>+38% MoM</span>
-            </div>
-            <div style={{ padding: "24px 20px 12px", display: "flex", alignItems: "flex-end", gap: 4, height: 154 }}>
-              {SIGNUPS.map((v, i) => (
+          <article className={panelClass}>
+            <PanelHeading
+              title="Signups · last 24 days"
+              subtitle="30 new tenants this month"
+              action={<span className="shrink-0 text-[11px] font-bold text-green">+38% MoM</span>}
+            />
+            <div className="flex h-[154px] items-end gap-1 px-5 pt-6" aria-label="Daily signups">
+              {SIGNUPS.map((value, index) => (
                 <div
-                  key={i}
-                  style={{
-                    flex: 1, height: `${(v / 36) * 100}%`,
-                    background: i === SIGNUPS.length - 1 ? "var(--accent)" : i > 18 ? "var(--ink)" : "var(--hairline)",
-                    borderRadius: 2, minHeight: 4,
-                  }}
+                  key={index}
+                  className={`min-h-1 flex-1 rounded-sm ${
+                    index === SIGNUPS.length - 1
+                      ? "bg-accent"
+                      : index > 18
+                        ? "bg-ink"
+                        : "bg-hairline"
+                  }`}
+                  style={{ height: `${(value / 36) * 100}%` }}
                 />
               ))}
             </div>
-            <div className="fs-mono" style={{ display: "flex", justifyContent: "space-between", padding: "4px 20px 16px", fontSize: 10, color: "var(--muted)" }}>
+            <div className="flex justify-between px-5 pb-4 pt-1 font-mono text-[10px] text-muted">
               <span>Apr 18</span>
               <span>May 11</span>
             </div>
-          </div>
-        </div>
+          </article>
+        </section>
 
-        {/* Plan distribution + Recent signups + Trials ending */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20 }}>
-          {/* Plan distribution */}
-          <div className="fs-card pad">
-            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 14 }}>
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <article className={`${panelClass} p-4 sm:p-5`}>
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
               Plan distribution
-            </div>
-            {PLAN_DIST.map((p) => (
-              <div key={p.plan} style={{ marginBottom: 14 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ width: 8, height: 8, background: p.color, borderRadius: 2, display: "inline-block" }} />
-                    <span style={{ fontSize: 12, fontWeight: 600 }}>{p.plan}</span>
-                    <span className="fs-mono" style={{ fontSize: 10, color: "var(--muted)" }}>{p.count}</span>
-                  </div>
-                  <span className="fs-num" style={{ fontSize: 12, fontWeight: 600 }}>
-                    {p.mrr.toLocaleString()}{" "}
-                    <span style={{ color: "var(--muted)", fontWeight: 400, fontSize: 10 }}>EGP</span>
-                  </span>
-                </div>
-                <div style={{ height: 5, background: "var(--hairline2)", borderRadius: 999, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${(p.count / 460) * 100}%`, background: p.color, borderRadius: 999 }} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Recent signups */}
-          <div className="fs-card" style={{ padding: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid var(--hairline)" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                Recent signups
-              </div>
-              <span style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600, cursor: "pointer" }}>View all →</span>
-            </div>
-            {RECENT_SIGNUPS.map((s, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex", alignItems: "center", gap: 10, padding: "11px 16px",
-                  borderBottom: i < RECENT_SIGNUPS.length - 1 ? "1px solid var(--hairline2)" : "none",
-                }}
-              >
-                <span
-                  style={{
-                    width: 28, height: 28, borderRadius: 6,
-                    background: s.type === "coach" ? "#F4EFFF" : "var(--hairline2)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: s.type === "coach" ? "#6D28D9" : "#475569", flexShrink: 0,
-                  }}
-                >
-                  <Icon name={s.type === "coach" ? "user" : "home"} size={13} />
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {s.name}
-                  </div>
-                  <div className="fs-mono" style={{ fontSize: 10, color: "var(--muted)", marginTop: 1 }}>
-                    {s.who} · {s.when}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Trials ending */}
-          <div className="fs-card" style={{ padding: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderBottom: "1px solid var(--hairline)" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                Trials ending
-              </div>
-              <span style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600, cursor: "pointer" }}>11 total →</span>
-            </div>
-            {TRIALS_ENDING.map((tr, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex", alignItems: "center", gap: 10, padding: "13px 16px",
-                  borderBottom: i < TRIALS_ENDING.length - 1 ? "1px solid var(--hairline2)" : "none",
-                }}
-              >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600 }}>{tr.name}</div>
-                  <div className="fs-mono" style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
-                    {tr.members} members · health{" "}
-                    <span style={{ color: tr.health === "good" ? "var(--green)" : "var(--amber)", fontWeight: 600 }}>
-                      {tr.health}
+            </h2>
+            <div className="flex flex-col gap-4">
+              {PLAN_DIST.map((plan) => (
+                <div key={plan.plan}>
+                  <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        className="size-2 shrink-0 rounded-sm"
+                        style={{ backgroundColor: plan.color }}
+                      />
+                      <span className="text-xs font-semibold">{plan.plan}</span>
+                      <span className="font-mono text-[10px] text-muted">{plan.count}</span>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold tabular-nums">
+                      {plan.mrr.toLocaleString()}{" "}
+                      <span className="text-[10px] font-normal text-muted">EGP</span>
                     </span>
                   </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-hairline2">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${(plan.count / totalPlans) * 100}%`,
+                        backgroundColor: plan.color,
+                      }}
+                    />
+                  </div>
                 </div>
-                <span className={`fs-badge ${tr.days <= 3 ? "expired" : "pending"}`}>
-                  <span className="dot" />
-                  {tr.days}d
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          </article>
 
-        {/* Incidents */}
-        <div className="fs-card" style={{ padding: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", borderBottom: "1px solid var(--hairline)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--red)", boxShadow: "0 0 0 4px #FCEAEA" }} />
-              <div style={{ fontSize: 14, fontWeight: 600 }}>Quota & billing incidents</div>
-              <span className="fs-mono" style={{ fontSize: 11, color: "var(--muted)" }}>3 open</span>
+          <article className={panelClass}>
+            <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                Recent signups
+              </h2>
+              <span className="shrink-0 text-[11px] font-semibold text-accent">View all →</span>
             </div>
-            <button className="fs-btn ghost sm">Open audit log</button>
+            <ul className="divide-y divide-hairline2">
+              {RECENT_SIGNUPS.map((signup) => {
+                const isCoach = signup.type === "coach";
+                return (
+                  <li key={signup.name} className="flex items-center gap-2.5 px-4 py-3">
+                    <span
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-md ${
+                        isCoach ? "bg-[#F4EFFF] text-[#6D28D9]" : "bg-hairline2 text-slate"
+                      }`}
+                    >
+                      <Icon name={isCoach ? "user" : "home"} size={13} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-xs font-semibold">{signup.name}</div>
+                      <div className="mt-0.5 truncate font-mono text-[10px] text-muted">
+                        {signup.who} · {signup.when}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </article>
+
+          <article className={panelClass}>
+            <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                Trials ending
+              </h2>
+              <span className="shrink-0 text-[11px] font-semibold text-accent">11 total →</span>
+            </div>
+            <ul className="divide-y divide-hairline2">
+              {TRIALS_ENDING.map((trial) => (
+                <li key={trial.name} className="flex items-center gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-semibold">{trial.name}</div>
+                    <div className="mt-0.5 text-[10px] text-muted">
+                      {trial.members} members · health{" "}
+                      <span className={trial.health === "good" ? "font-semibold text-green" : "font-semibold text-amber"}>
+                        {trial.health}
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${
+                      trial.days <= 3 ? "bg-red-50 text-red-600" : "bg-amber-soft text-amber"
+                    }`}
+                  >
+                    {trial.days}d
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </section>
+
+        <section className={panelClass}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="size-2 shrink-0 rounded-full bg-red-600 ring-4 ring-red-50" />
+              <h2 className="text-sm font-semibold">Quota &amp; billing incidents</h2>
+              <span className="shrink-0 font-mono text-[11px] text-muted">3 open</span>
+            </div>
+            <Button type="button" variant="ghost" size="sm">Open audit log</Button>
           </div>
-          {INCIDENTS.map((inc, i) => (
-            <div
-              key={i}
-              style={{
-                display: "flex", alignItems: "center", gap: 14, padding: "14px 20px",
-                borderBottom: i < INCIDENTS.length - 1 ? "1px solid var(--hairline2)" : "none",
-              }}
-            >
-              <span style={{ width: 4, height: 32, background: inc.sev === "red" ? "var(--red)" : "var(--amber)", borderRadius: 2, flexShrink: 0 }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>{inc.title}</div>
-                <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{inc.msg}</div>
-              </div>
-              <span className="fs-mono" style={{ fontSize: 11, color: "var(--muted)" }}>{inc.when}</span>
-              <button className="fs-btn ghost sm">Resolve</button>
-            </div>
-          ))}
-        </div>
-      </div>
+          <ul className="divide-y divide-hairline2">
+            {INCIDENTS.map((incident) => (
+              <li key={incident.title} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5">
+                <span
+                  className={`h-8 w-1 shrink-0 rounded-sm ${
+                    incident.sev === "red" ? "bg-red-600" : "bg-amber"
+                  }`}
+                />
+                <div className="min-w-[180px] flex-1">
+                  <div className="text-[13px] font-semibold">{incident.title}</div>
+                  <div className="mt-0.5 text-[11px] text-muted">{incident.msg}</div>
+                </div>
+                <span className="shrink-0 font-mono text-[11px] text-muted">{incident.when}</span>
+                <Button type="button" variant="ghost" size="sm">Resolve</Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
     </>
   );
 }

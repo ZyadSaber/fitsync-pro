@@ -1,4 +1,4 @@
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { ZodSchema } from "zod";
 import updateDeep from "@/lib/updateDeep";
 import type { DateRangeValue } from "@/types/ui";
@@ -45,7 +45,7 @@ const useFormManager = <T extends object>({
   };
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     customValue?: unknown,
   ) => {
     const { name, value, type } = e.target;
@@ -72,7 +72,12 @@ const useFormManager = <T extends object>({
   };
 
   const handleToggle = (name: string) => (value: boolean | string | DateRangeValue) => {
-    setFormData((prev) => ({ ...prev, [name]: value }) as FormState<T>);
+    setFormData((prev) => {
+      if (name.includes(".")) {
+        return updateDeep(prev, name.split("."), value) as FormState<T>;
+      }
+      return { ...prev, [name]: value } as FormState<T>;
+    });
   };
 
   const handleFieldChange = ({
@@ -94,7 +99,7 @@ const useFormManager = <T extends object>({
     setFormData((prev) => ({ ...prev, ...data }) as FormState<T>);
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = (e?: FormEvent) => {
     e?.preventDefault();
     if (!validate() || !onSubmit) return;
     startTransition(() => {
